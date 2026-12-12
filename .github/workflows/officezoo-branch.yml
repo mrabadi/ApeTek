@@ -1,0 +1,24 @@
+name: Build OfficeZoo branch package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    uses: mrabadi/OfficeZoo/.github/workflows/branch-package.yml@master
+    with:
+      package: apetek
+      node-version: '24'
+      build: |
+          npm ci --no-audit --no-fund
+          ./node_modules/.bin/install-electron
+          npm run build
+          npm run package:linux
+          version=$(node -p "require('./package.json').version")
+          cp -- "release/apetek_${version}_amd64.deb" officezoo-input.deb
